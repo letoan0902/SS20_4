@@ -1,0 +1,51 @@
+@baseUrl = http://localhost:8080
+@email = student@example.com
+@password = 123456
+@completedCourseId = 1
+
+POST {{baseUrl}}/api/elearning/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+client.global.set("accessToken", response.body.accessToken);
+client.global.set("refreshToken", response.body.refreshToken);
+client.global.set("oldAccessToken", response.body.accessToken);
+%}
+
+###
+
+GET {{baseUrl}}/api/elearning/study/my-progress
+Authorization: Bearer {{accessToken}}
+
+###
+
+POST {{baseUrl}}/api/elearning/study/{{completedCourseId}}/claim-certificate
+Authorization: Bearer {{accessToken}}
+
+###
+
+POST {{baseUrl}}/api/elearning/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+> {%
+client.global.set("accessToken", response.body.accessToken);
+%}
+
+###
+
+POST {{baseUrl}}/api/elearning/auth/logout
+Authorization: Bearer {{oldAccessToken}}
+
+###
+
+POST {{baseUrl}}/api/elearning/study/{{completedCourseId}}/claim-certificate
+Authorization: Bearer {{oldAccessToken}}
